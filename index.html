@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weston's Lines</title><style>
+body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(160deg,#1e3a8a,#7c3aed 60%,#db2777);color:#fff8dc;font-size:22px;min-height:100vh}
+main{max-width:720px;margin:auto;padding:16px}h1{font-size:2.4em;color:#fde047;margin:.3em 0;text-align:center}
+input,textarea{width:100%;box-sizing:border-box;font-size:1.1em;padding:14px;border-radius:14px;border:4px solid #fde047;background:#fef3c7;color:#1e3a8a}
+.q{background:#0e7490;border:4px solid #22d3ee;border-radius:18px;padding:18px;margin:16px 0}.q p{font-size:1.3em;margin:0 0 10px;color:#fff}
+.m{color:#fde047;font-size:.85em}button{font-size:1em;padding:14px 20px;margin:8px 8px 0 0;border:0;border-radius:14px;font-weight:bold;cursor:pointer}
+.c{background:#facc15;color:#1e3a8a}.s{background:#f97316;color:#fff}.a{background:#22c55e;color:#06281a;width:100%}
+details{background:#9333ea;border:4px solid #f0abfc;border-radius:18px;padding:14px;margin:16px 0}summary{font-size:1.2em;font-weight:bold;color:#fde047}
+details input,details textarea{margin-top:10px}</style></head><body><main>
+<h1>Weston's Lines</h1><input id="f" type="search" placeholder="Search lines…" aria-label="Search">
+<details><summary>+ Add a line</summary><textarea id="t" rows="3" placeholder="The line"></textarea><input id="w" placeholder="Who said it" value="Weston"><input id="g" placeholder="Tags (comma separated)"><button class="a" id="add">Save on this phone</button></details>
+<div id="list"></div></main><script>
+let repo=[];const local=()=>JSON.parse(localStorage.getItem('wl')||'[]');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){const q=f.value.toLowerCase();const all=[...local(),...repo].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+list.innerHTML='';all.filter(x=>[x.text,x.who,(x.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)).forEach(x=>{
+const d=document.createElement('div');d.className='q';const line=`"${x.text}" — ${x.who}`;
+d.innerHTML=`<p>${esc(x.text)}</p><div class="m">— ${esc(x.who)} · ${esc(x.date)} ${(x.tags||[]).map(t=>'#'+esc(t)).join(' ')}</div>`;
+const c=document.createElement('button');c.className='c';c.textContent='Copy';c.onclick=()=>navigator.clipboard.writeText(line).then(()=>{c.textContent='Copied!';setTimeout(()=>c.textContent='Copy',1500)});
+const s=document.createElement('button');s.className='s';s.textContent='Share';s.onclick=()=>navigator.share?navigator.share({text:line}):c.onclick();
+d.append(c,s);list.append(d)})}
+f.oninput=render;add.onclick=()=>{if(!t.value.trim())return;const l=local();l.push({text:t.value.trim(),who:w.value.trim()||'Weston',date:new Date().toLocaleDateString('en-CA'),tags:g.value.split(',').map(s=>s.trim()).filter(Boolean)});localStorage.setItem('wl',JSON.stringify(l));t.value='';g.value='';render()};
+fetch('quotes.json?'+Date.now()).then(r=>r.json()).then(j=>{repo=j;render()}).catch(render);
+</script></body></html>
